@@ -7,7 +7,7 @@
   vars:
     runner_user: forgejo-runner
     runner_home: /home/forgejo-runner
-    runner_version: 12.13.2
+    runner_version: 13.3.0
     cache_server_port: 4000
     runner_url: "https://code.forgejo.org/forgejo/runner/releases/download/v{{ runner_version }}/forgejo-runner-{{ runner_version }}-linux-amd64"
     runners_configured: >-
