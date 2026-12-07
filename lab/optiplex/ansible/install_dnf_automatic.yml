@@ -8,6 +8,15 @@
         name: dnf-automatic
         state: latest
 
+    # The default only downloads. No reboot: it would take every service down.
+    - name: Apply updates
+      community.general.ini_file:
+        path: /etc/dnf/automatic.conf
+        section: commands
+        option: apply_updates
+        value: "yes"
+        mode: '0644'
+
     - name: Enable a timer unit for dnf-automatic
       ansible.builtin.systemd_service:
         name: dnf-automatic.timer

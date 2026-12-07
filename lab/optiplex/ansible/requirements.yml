@@ -4,3 +4,4 @@
 # that installed ansible-core only.)
 collections:
   - name: ansible.posix  # firewalld module used by deploy_services_caddy.yml
+  - name: community.general  # ini_file module used by install_dnf_automatic.yml
