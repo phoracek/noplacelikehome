@@ -25,3 +25,4 @@
 # After the play above, which creates the `homelab` network plane-proxy joins.
 - import_playbook: deploy_plane.yml
 - import_playbook: deploy_services_caddy.yml
+- import_playbook: deploy_backups.yml

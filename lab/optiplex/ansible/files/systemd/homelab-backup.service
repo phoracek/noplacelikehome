@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up VoidAuth, Grist, Forgejo and Plane
+# A run caught up at boot must not overtake the services it stops.
+After=voidauth.service grist.service forgejo.service plane-proxy.service plane-worker.service plane-beat.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/homelab-backup

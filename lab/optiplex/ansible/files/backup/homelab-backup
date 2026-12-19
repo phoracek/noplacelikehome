@@ -1,0 +1,48 @@
+#!/bin/bash
+# Stop a service, tar its data directory, start it again. One service at a time,
+# so the SQLite and Postgres files are never copied mid-write.
+set -euo pipefail
+umask 077
+
+data=/var/lib/homelab
+dest=/var/backups/homelab
+keep=7
+
+# backup <data directory name> <unit pattern>, run in a subshell: the EXIT trap
+# needs these variables after the function has returned.
+backup() {
+    name=$1
+    # Only what is running now gets started again.
+    units=$(systemctl list-units --plain --no-legend --state=active,activating "$2" | awk '{print $1}')
+    out="$dest/$name-$(date +%Y%m%d-%H%M%S).tar.zst"
+
+    # Also on failure or kill, so the service is never left down. --no-block:
+    # while this unit is being stopped, waiting for the start never returns.
+    trap 'rm -f "$out.partial"; [ -z "$units" ] || systemctl start --no-block $units' EXIT
+    [ -z "$units" ] || systemctl stop $units
+
+    # Forgejo's packages are container images, which can be rebuilt.
+    tar --create --zstd --numeric-owner --xattrs --selinux \
+        --exclude=forgejo/gitea/packages \
+        --file "$out.partial" --directory "$data" "$name"
+    mv "$out.partial" "$out"
+
+    # Names sort by date; drop all but the newest $keep.
+    ls "$dest/$name"-*.tar.zst | head -n -"$keep" | xargs -r rm --
+}
+
+# Left by a run that lost power.
+rm -f "$dest"/*.partial
+
+# Wait for the running backup to clean up, then go no further.
+trap 'exit 1' TERM INT
+
+status=0
+for service in voidauth:voidauth.service grist:grist.service forgejo:forgejo.service 'plane:plane-*.service'; do
+    # A failure is reported at the end; the other services are still backed up.
+    set +e
+    (set -e; backup "${service%%:*}" "${service#*:}")
+    [ $? -eq 0 ] || { echo "backup of ${service%%:*} failed" >&2; status=1; }
+    set -e
+done
+exit $status

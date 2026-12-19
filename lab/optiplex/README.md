@@ -124,7 +124,39 @@ anything on this list and needs its own cleanup rules configured in Forgejo
 itself (Packages → Cleanup Rules), or old versions deleted by hand.
 
 All persistent state lives under `/var/lib/homelab/`, one directory per service.
-There is no backup playbook here yet.
+VoidAuth, Grist, Forgejo and Plane are [backed up](#backups); the rest is not.
+
+## Backups
+
+`deploy_backups.yml`, part of `deploy_services.yml`. At 04:00
+`homelab-backup.timer` stops VoidAuth, Grist, Forgejo and Plane one at a time, writes
+`/var/backups/homelab/<name>-<date>-<time>.tar.zst` and starts the service
+again. The newest 7 of each are kept. They are on the same disk as the data, so
+they cover mistakes and bad upgrades, not a dead disk.
+
+```sh
+sudo systemctl start homelab-backup          # back up now
+sudo journalctl -u homelab-backup
+sudo ls -lh /var/backups/homelab
+```
+
+To restore, here Grist (for Plane, stop `'plane-*'`):
+
+```sh
+sudo systemctl stop grist
+sudo mv /var/lib/homelab/grist /var/lib/homelab/grist.old
+sudo tar -xf /var/backups/homelab/grist-<date>-<time>.tar.zst \
+    --numeric-owner --xattrs --selinux -C /var/lib/homelab
+sudo systemctl start grist
+```
+
+Container images (`forgejo/gitea/packages`) are left out, as is anything else
+published to Forgejo's package registry. A restored Forgejo still lists them but
+cannot serve them: delete those packages, run the `cleanup_packages` task under
+**Site Administration**, then rebuild and push.
+
+For Plane, `systemctl start` needs the unit names, not a pattern:
+`sudo systemctl start plane-proxy plane-worker plane-beat`.
 
 ## Adding a service
 
@@ -156,8 +188,7 @@ Enabled on the forge (`FORGEJO__actions__ENABLED=true`). The runners are on
 [Plane](https://plane.so) Community Edition. `deploy_plane.yml`, part of
 `deploy_services.yml`, installs the Quadlets in `quadlet/plane/`. Its
 containers share the `plane` network; only `plane-proxy` also joins `homelab`,
-for Caddy. Data is under `/var/lib/homelab/plane/`, and there is no backup of
-it. Outgoing email is not configured.
+for Caddy. Data is under `/var/lib/homelab/plane/`. Outgoing email is not configured.
 
 First-time setup: open <https://plane.lab.pacmag.cz/god-mode/> straight away
 (the first visitor becomes the instance admin), then turn off open sign-up
@@ -351,7 +382,7 @@ domain would. Upload what you would run yourself.
 * **Disk.** This tree shares a filesystem with Forgejo's git objects, its
   container registry and every service's data. `df -h /var/lib/homelab`
   before uploading anything large; there is no quota on this directory.
-* **Backups.** There are none, here or anywhere else on this host. Whatever
+* **Backups.** This tree is not [backed up](#backups). Whatever
   lands in this directory is a single copy on a single disk.
 
 ### First-time setup
