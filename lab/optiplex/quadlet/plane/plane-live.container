@@ -1,0 +1,19 @@
+[Unit]
+Description=Plane: live
+Wants=plane-api.service
+After=plane-api.service
+
+[Container]
+Image=docker.io/makeplane/plane-live:v1.5.2
+ContainerName=plane-live
+HostName=live
+Network=plane.network
+NetworkAlias=live
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

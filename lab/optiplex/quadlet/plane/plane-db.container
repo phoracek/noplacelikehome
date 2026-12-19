@@ -1,0 +1,19 @@
+[Unit]
+Description=Plane: plane-db
+
+[Container]
+Image=docker.io/library/postgres:15.7-alpine
+ContainerName=plane-db
+HostName=plane-db
+Network=plane.network
+NetworkAlias=plane-db
+Exec=postgres -c max_connections=1000
+Volume=/var/lib/homelab/plane/postgres:/var/lib/postgresql/data:Z
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

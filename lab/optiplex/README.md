@@ -16,6 +16,7 @@ it drives — are in the [lab README](../README.md).
                              ├──▶ glances.optiplex-2.lab.pacmag.cz ──▶ 192.168.90.2:61208 ┘
                              ├──▶ grist.lab.pacmag.cz    ──▶ grist:8484      (own OIDC login)
                              ├──▶ forge.lab.pacmag.cz    ──▶ forgejo:3000    (own OIDC login)
+                             ├──▶ plane.lab.pacmag.cz    ──▶ plane-proxy:80  (own login)
                              ├──▶ speed.lab.pacmag.cz    ──▶ speedtest-…:80  (charts open, own login to act)
                              ├──▶ clouds.lab.pacmag.cz   ──▶ clouds-…-server:80  (open, http + https)
                              ├──▶ files.lab.pacmag.cz    ──▶ /srv/files      (open, static, no backend)
@@ -52,6 +53,7 @@ two services on this host.
 | `dashy.service`    | <https://lab.pacmag.cz> | Service dashboard (no login of its own — gated by VoidAuth) |
 | `grist.service`    | <https://grist.lab.pacmag.cz> | Spreadsheet / database (logs users in itself, via OIDC against VoidAuth) |
 | `forgejo.service`  | <https://forge.lab.pacmag.cz> | Git forge, container registry and CI (logs users in itself, via OIDC against VoidAuth). Also binds host port 2222 for git-over-SSH |
+| `plane-*.service`  | <https://plane.lab.pacmag.cz> | Project planning, 13 containers (logs users in itself) — see [Plane](#plane) |
 | `speedtest-tracker.service` | <https://speed.lab.pacmag.cz> | Nightly Ookla speed test, results kept forever. Ungated: the charts are readable by anyone on the LAN, its own login guards the settings — see [Speedtest Tracker](#speedtest-tracker) |
 | `clouds-over-czechoslovakia-server.service` | <https://clouds.lab.pacmag.cz> | Satellite cloud cover, served by nginx. Ungated, and also served over plain HTTP — an ESP32 e-ink display polls it and can't do TLS or log in |
 | `clouds-over-czechoslovakia.service` | — | Regenerates those artifacts; runs once per firing of `clouds-over-czechoslovakia.timer` (every 10 min), not at boot |
@@ -99,7 +101,7 @@ own.
 
 ```sh
 # Status
-sudo systemctl status caddy voidauth glances dashy grist forgejo \
+sudo systemctl status caddy voidauth glances dashy grist forgejo 'plane-*' \
                      speedtest-tracker homeassistant zigbee2mqtt mosquitto
 
 # Logs (certificate issuance lives in Caddy's journal)
@@ -148,6 +150,22 @@ shape of that.
 
 Enabled on the forge (`FORGEJO__actions__ENABLED=true`). The runners are on
 [optiplex-2](../optiplex-2/README.md#forgejo-runners).
+
+## Plane
+
+[Plane](https://plane.so) Community Edition. `deploy_plane.yml`, part of
+`deploy_services.yml`, installs the Quadlets in `quadlet/plane/`. Its
+containers share the `plane` network; only `plane-proxy` also joins `homelab`,
+for Caddy. Data is under `/var/lib/homelab/plane/`, and there is no backup of
+it. Outgoing email is not configured.
+
+First-time setup: open <https://plane.lab.pacmag.cz/god-mode/> straight away
+(the first visitor becomes the instance admin), then turn off open sign-up
+under **Authentication**.
+
+The images are pinned and not auto-updated. To upgrade, change the version in
+every `quadlet/plane/*.container`, check upstream's `docker-compose.yml` for
+new variables or services, and run `deploy_plane.yml`.
 
 ## Speedtest Tracker
 

@@ -1,0 +1,19 @@
+[Unit]
+Description=Plane: plane-minio
+
+[Container]
+Image=docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+ContainerName=plane-minio
+HostName=plane-minio
+Network=plane.network
+NetworkAlias=plane-minio
+Exec=server /export --console-address :9090
+Volume=/var/lib/homelab/plane/uploads:/export:Z
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

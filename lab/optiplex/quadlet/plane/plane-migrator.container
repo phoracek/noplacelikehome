@@ -1,0 +1,22 @@
+[Unit]
+Description=Plane: migrator
+Wants=plane-db.service plane-redis.service
+After=plane-db.service plane-redis.service
+
+[Container]
+Image=docker.io/makeplane/plane-backend:v1.5.2
+ContainerName=plane-migrator
+HostName=migrator
+Network=plane.network
+NetworkAlias=migrator
+Exec=./bin/docker-entrypoint-migrator.sh
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Type=oneshot
+RemainAfterExit=yes
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target default.target

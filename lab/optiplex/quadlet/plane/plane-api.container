@@ -1,0 +1,20 @@
+[Unit]
+Description=Plane: api
+Wants=plane-db.service plane-redis.service plane-mq.service plane-minio.service plane-migrator.service
+After=plane-db.service plane-redis.service plane-mq.service plane-minio.service plane-migrator.service
+
+[Container]
+Image=docker.io/makeplane/plane-backend:v1.5.2
+ContainerName=plane-api
+HostName=api
+Network=plane.network
+NetworkAlias=api
+Exec=./bin/docker-entrypoint-api.sh
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

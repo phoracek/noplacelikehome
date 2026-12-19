@@ -1,0 +1,5 @@
+[Unit]
+Description=Internal network of the Plane containers
+
+[Network]
+NetworkName=plane

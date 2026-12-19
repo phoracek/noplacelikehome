@@ -1,0 +1,19 @@
+[Unit]
+Description=Plane: web
+Wants=plane-api.service
+After=plane-api.service
+
+[Container]
+Image=docker.io/makeplane/plane-frontend:v1.5.2
+ContainerName=plane-web
+HostName=web
+Network=plane.network
+NetworkAlias=web
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

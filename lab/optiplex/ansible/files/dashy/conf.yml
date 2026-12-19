@@ -33,6 +33,13 @@ sections:
         target: newtab
         statusCheckUrl: https://forge.lab.pacmag.cz/api/v1/version
 
+      - title: Plane
+        description: Project planning
+        icon: hl-plane
+        url: https://plane.lab.pacmag.cz
+        target: newtab
+        statusCheckUrl: https://plane.lab.pacmag.cz
+
       - title: Glances
         description: Host system monitor — OptiPlex
         icon: hl-glances

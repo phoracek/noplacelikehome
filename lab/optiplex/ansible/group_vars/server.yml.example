@@ -80,3 +80,10 @@ speedtest_tracker_admin_password: "replace-with-a-strong-password"
 # /var/lib/homelab/forgejo/gitea/conf/app.ini on first run and keeps them there
 # as part of its data — that file is what makes gitea.db readable, so it belongs
 # with the data rather than with the playbooks.
+
+# Plane (plane.lab.pacmag.cz), each from `openssl rand -hex 32`. Keep them stable.
+plane_secret_key: "replace-me"
+plane_live_secret_key: "replace-me"
+plane_db_password: "replace-me"
+plane_mq_password: "replace-me"
+plane_minio_password: "replace-me"

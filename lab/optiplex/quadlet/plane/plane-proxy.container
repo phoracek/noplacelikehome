@@ -1,0 +1,20 @@
+[Unit]
+Description=Plane: proxy
+Wants=plane-web.service plane-api.service plane-space.service plane-admin.service plane-live.service
+After=plane-web.service plane-api.service plane-space.service plane-admin.service plane-live.service
+
+[Container]
+Image=docker.io/makeplane/plane-proxy:v1.5.2
+ContainerName=plane-proxy
+HostName=proxy
+Network=plane.network
+NetworkAlias=proxy
+Network=homelab.network
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

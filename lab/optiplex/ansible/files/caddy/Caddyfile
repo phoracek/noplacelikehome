@@ -199,3 +199,10 @@ forge.lab.pacmag.cz {
 	# source, so SSO covers the web UI while tokens keep working.
 	reverse_proxy forgejo:3000
 }
+
+plane.lab.pacmag.cz {
+	import wedos_tls
+	# Plane, through its own path-routing proxy. Not behind the forward_auth
+	# gate: API clients authenticate with tokens, so its own login guards it.
+	reverse_proxy plane-proxy:80
+}

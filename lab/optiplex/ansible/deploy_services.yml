@@ -22,4 +22,6 @@
 #   ansible-playbook -i inventory.file -u ansible deploy_services.yml
 
 - import_playbook: deploy_services_containerized_applications.yml
+# After the play above, which creates the `homelab` network plane-proxy joins.
+- import_playbook: deploy_plane.yml
 - import_playbook: deploy_services_caddy.yml

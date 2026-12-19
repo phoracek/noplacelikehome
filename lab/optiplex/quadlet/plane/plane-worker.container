@@ -1,0 +1,20 @@
+[Unit]
+Description=Plane: worker
+Wants=plane-api.service
+After=plane-api.service
+
+[Container]
+Image=docker.io/makeplane/plane-backend:v1.5.2
+ContainerName=plane-worker
+HostName=worker
+Network=plane.network
+NetworkAlias=worker
+Exec=./bin/docker-entrypoint-worker.sh
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

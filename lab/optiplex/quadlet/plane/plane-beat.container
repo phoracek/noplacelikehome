@@ -1,0 +1,20 @@
+[Unit]
+Description=Plane: beat-worker
+Wants=plane-api.service
+After=plane-api.service
+
+[Container]
+Image=docker.io/makeplane/plane-backend:v1.5.2
+ContainerName=plane-beat
+HostName=beat-worker
+Network=plane.network
+NetworkAlias=beat-worker
+Exec=./bin/docker-entrypoint-beat.sh
+EnvironmentFile=/var/lib/homelab/plane/plane.env
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=multi-user.target default.target

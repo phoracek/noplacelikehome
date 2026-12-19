@@ -1,0 +1,69 @@
+---
+# Plane CE. Part of deploy_services.yml; its vhost comes with
+# deploy_services_caddy.yml.
+- name: Deploy Plane
+  hosts: server
+  become: yes
+  vars:
+    plane_units:
+      - plane-db
+      - plane-redis
+      - plane-mq
+      - plane-minio
+      - plane-migrator
+      - plane-api
+      - plane-worker
+      - plane-beat
+      - plane-web
+      - plane-space
+      - plane-admin
+      - plane-live
+      - plane-proxy
+  tasks:
+    # No owner or mode: the containers take ownership of these themselves.
+    - name: Ensure Plane data directories exist
+      ansible.builtin.file:
+        path: "/var/lib/homelab/plane/{{ item }}"
+        state: directory
+      loop:
+        - postgres
+        - redis
+        - rabbitmq
+        - uploads
+
+    - name: Install Plane environment file
+      ansible.builtin.template:
+        src: templates/plane/plane.env.j2
+        dest: /var/lib/homelab/plane/plane.env
+        mode: "0600"
+      notify: Restart Plane
+
+    - name: Install Plane Quadlet units
+      ansible.builtin.copy:
+        src: "../quadlet/plane/{{ item }}"
+        dest: "/etc/containers/systemd/{{ item }}"
+        mode: "0644"
+      loop: "{{ ['plane.network'] + (plane_units | map('regex_replace', '$', '.container')) }}"
+      notify:
+        - Reload systemd
+        - Restart Plane
+
+    # Before the start below, so a first install is never restarted mid-setup.
+    - name: Apply pending reload and restarts
+      ansible.builtin.meta: flush_handlers
+
+    - name: Start Plane
+      ansible.builtin.systemd_service:
+        name: "{{ item }}.service"
+        state: started
+      loop: "{{ plane_units }}"
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+
+    - name: Restart Plane
+      ansible.builtin.command: "systemctl try-restart {{ item }}.service"
+      loop: "{{ plane_units }}"
+      failed_when: false
